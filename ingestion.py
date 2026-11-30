@@ -10,7 +10,7 @@ load_dotenv()
 
 if __name__ == "__main__":
     print("Ingesting...")
-    
+
     loader = UnstructuredLoader(
         file_path="mediumblog1.txt", 
         chunking_strategy="basic", 
@@ -32,6 +32,7 @@ if __name__ == "__main__":
     PineconeVectorStore.from_documents(
         texts, embeddings, index_name=os.environ["INDEX_NAME"]
     )# texts -> list of document chunks to be ingested into the Pinecone vector store
-    # embeddings -> the vector embeddings for each document chunk, used by Pinecone for similarity search   
+    # embeddings -> the vector embeddings for each document chunk, used by Pinecone for
+    #  similarity search we just say here what model to use we do not pass the embeddings themselves
     # index_name -> the name of the Pinecone index where the vectors will be stored
     print("finish")
