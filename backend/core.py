@@ -21,7 +21,6 @@ vectorstore = PineconeVectorStore(
 # Initialize chat model
 model = init_chat_model("gpt-5.2", model_provider="openai")
 
-
 @tool(response_format="content_and_artifact") #just means that its. going to return two values (serialized and retrieved_docs)
 def retrieve_context(query: str):
     """Retrieve relevant documentation to help answer user queries about LangChain."""
