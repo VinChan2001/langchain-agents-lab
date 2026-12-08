@@ -4,8 +4,7 @@ A RAG assistant that answers questions about the LangChain Python docs, with cit
 
 1. **Ingestion** (`ingestion.py`) — finds every Python docs page, extracts the content with Tavily, splits it into chunks, embeds them, and stores them in Pinecone.
 2. **Retrieval agent** (`backend/core.py`) — a LangChain agent with one tool, `retrieve_context`, that searches Pinecone and answers with source URLs.
-
-A Streamlit UI is planned (`streamlit` is already a dependency) but not built yet.
+3. **Chat UI** (`main.py`) — a Streamlit chat app on top of `run_llm`, with a collapsible source list under each answer.
 
 ## Setup
 
@@ -33,6 +32,7 @@ LANGSMITH_PROJECT=...        # optional
 python create_index.py   # one time: creates the Pinecone index "langchain-docs" (1536 dims, cosine, aws/us-east-1)
 python ingestion.py      # crawl, chunk, embed, upsert
 python -m backend.core   # ask a sample question ("what are deep agents?")
+streamlit run main.py    # chat UI
 ```
 
 From code:
@@ -67,12 +67,20 @@ Design notes:
 - `run_llm` builds the agent with `create_agent` (LangGraph under the hood), invokes it, and returns the last message as `answer` and all tool artifacts as `context`.
 - The system prompt tells the model to cite sources and to say so when the docs do not contain the answer.
 
+## How the UI works
+
+- Chat history lives in `st.session_state.messages`. Streamlit reruns the whole script on every interaction, and the history is re-rendered from that list. Stored answers are not regenerated.
+- Each new question calls `run_llm(prompt)`. Source URLs come from `metadata["source"]` of the returned Documents and show in a "Sources" expander.
+- **No conversation memory.** Only the current question goes to the agent, so follow-ups like "tell me more" have no context.
+- "Clear chat" in the sidebar resets the history.
+
 ## Files
 
 ```
 ingestion.py                  # ingestion pipeline
 create_index.py               # one-time Pinecone index setup
 backend/core.py               # retrieval tool + agent (run_llm)
+main.py                       # Streamlit chat UI
 logger.py                     # colored console logging
 Tavily*Tutorial.ipynb         # Tavily Extract / Map / Crawl demos
 ```
